@@ -1,54 +1,29 @@
-import { useEffect, useState } from 'react';
-import { fetchHealth } from './api/health.js';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import ProtectedRoute from './auth/ProtectedRoute.jsx';
+import Layout from './components/Layout.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import ComingSoonPage from './pages/ComingSoonPage.jsx';
 
-// Step 1: a start page that shows whether the client can reach the API
-// and whether the API can reach MongoDB. Later steps replace it with the
-// login page, the dashboard and the other screens.
+// Login and Register are public. Every other page is inside ProtectedRoute,
+// so it cannot be opened without logging in (proposal 3.1).
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchHealth(controller.signal)
-      .then(setHealth)
-      .catch((err) => {
-        if (err.name !== 'AbortError') setError(err.message);
-      });
-    // StrictMode runs effects twice in development: the first request is cancelled
-    return () => controller.abort();
-  }, []);
-
   return (
-    <main className="start">
-      <h1>StepByStep</h1>
-      <p className="tagline">A visual routine planner for autistic individuals</p>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
-      <section className="card" aria-labelledby="status-title">
-        <h2 id="status-title">System status</h2>
-        <ul className="status-list">
-          <StatusRow
-            label="API"
-            state={error ? 'down' : health ? 'up' : 'pending'}
-            text={error ? `Not reachable: ${error}` : health ? 'Running' : 'Checking...'}
-          />
-          <StatusRow
-            label="Database"
-            state={!health ? (error ? 'down' : 'pending') : health.database === 'connected' ? 'up' : 'down'}
-            text={!health ? (error ? 'Unknown' : 'Checking...') : health.database === 'connected' ? 'Connected' : 'Disconnected'}
-          />
-        </ul>
-      </section>
-    </main>
-  );
-}
+      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route index element={<DashboardPage />} />
+        <Route path="activities" element={<ComingSoonPage title="Activities" step={4} />} />
+        <Route path="routines" element={<ComingSoonPage title="Routines" step={5} />} />
+        <Route path="focus" element={<ComingSoonPage title="Focus Mode" step={7} />} />
+        <Route path="overview" element={<ComingSoonPage title="Weekly Overview" step={8} />} />
+        <Route path="settings" element={<ComingSoonPage title="Settings" step={9} />} />
+      </Route>
 
-function StatusRow({ label, state, text }) {
-  return (
-    <li className="status-row">
-      <span className={`dot dot-${state}`} aria-hidden="true" />
-      <span className="status-label">{label}</span>
-      <span>{text}</span>
-    </li>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

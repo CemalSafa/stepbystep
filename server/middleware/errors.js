@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+
 // The error-related middleware of the app, in the order app.js registers them.
 
 // Right after express.json(): a body that is not valid JSON becomes a JSON 400
@@ -15,9 +17,26 @@ export function notFound(req, res) {
 }
 
 // Last. Express recognises error middleware by its four parameters.
-// The details stay in the server log; the client only gets a generic message.
+// Database errors caused by the client's data become 400 or 409; everything else
+// is a real server error: the details stay in the server log, the client gets 500.
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
+  if (err instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({
+      error: 'Validation failed',
+      details: Object.values(err.errors).map((e) => e.message),
+    });
+  }
+  if (err instanceof mongoose.Error.CastError) {
+    return res.status(400).json({ error: `Invalid value for ${err.path}` });
+  }
+  if (err.code === 11000) {
+    const message = 'email' in (err.keyPattern ?? {})
+      ? 'An account with this email already exists'
+      : 'This item already exists';
+    return res.status(409).json({ error: message });
+  }
+
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
 }

@@ -21,14 +21,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 
-.start {
-  max-width: 560px;
-  margin: 4rem auto;
-  padding: 0 1rem;
-}
-.start h1 { color: var(--accent); margin-bottom: 0.25rem; }
-.tagline { color: var(--muted); margin-top: 0; }
-
 .card {
   background: var(--surface);
   border-radius: var(--radius);
@@ -45,3 +37,62 @@ body { margin: 0; }
 .dot-up { background: var(--ok); }
 .dot-pending { background: var(--warn); }
 .dot-down { background: var(--bad); }
+
+/* ---------- step 2: layout, navigation, forms ---------- */
+
+h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+a { color: var(--accent); }
+.muted, .hint { color: var(--muted); }
+.hint { font-size: 0.85rem; margin: 0.25rem 0 0; }
+
+.brand { font-weight: 700; color: var(--accent); font-size: 1.2rem; }
+
+.layout { min-height: 100vh; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.6rem 1.25rem; background: var(--surface);
+  border-bottom: 1px solid #e5e3dc;
+}
+.nav-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; }
+.nav-link {
+  display: block; padding: 0.35rem 0.6rem; border-radius: 8px;
+  color: var(--text); text-decoration: none; font-size: 0.95rem;
+}
+.nav-link:hover { background: var(--bg); }
+.nav-link.active { background: #e3f2ef; color: #1f7a6f; font-weight: 600; }
+.user-box { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+
+.page { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; display: grid; gap: 1rem; }
+.page > h1, .page > p { margin: 0; }
+
+.button {
+  font: inherit; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+  border: 1px solid #d6d3ca; background: var(--surface); color: var(--text);
+}
+.button:hover { background: var(--bg); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.button.primary:hover { background: #23867a; }
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #8fd3c9; outline-offset: 2px; }
+
+.auth-page { max-width: 420px; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem; }
+.auth-page .brand { text-align: center; font-size: 1.6rem; margin: 0; }
+.auth-card h1 { font-size: 1.3rem; }
+.form { display: grid; gap: 0.35rem; margin-top: 1rem; }
+.form label { font-weight: 600; margin-top: 0.5rem; }
+.form input {
+  font: inherit; padding: 0.55rem 0.7rem; border-radius: 8px;
+  border: 1px solid #cfccc3; background: #fff;
+}
+.form .button { margin-top: 1rem; }
+.switch { margin-bottom: 0; }
+
+.alert {
+  background: #fbeeed; border: 1px solid #e7c3c0; color: #7a2f2a;
+  border-radius: 8px; padding: 0.5rem 0.9rem;
+}
+.alert p { margin: 0.25rem 0; }
+.alert ul { margin: 0.25rem 0; padding-left: 1.2rem; }
+.notice {
+  background: #fdf6e3; border: 1px solid #ecdcae; border-radius: 8px; padding: 0.5rem 0.9rem;
+}
