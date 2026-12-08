@@ -1,0 +1,47 @@
+/* Calm palette from the proposal: soft teal accent on an off-white background,
+   no strong colours, no animations. Later steps reuse these variables. */
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --text: #2f3437;
+  --muted: #6b7280;
+  --accent: #2a9d8f;
+  --ok: #2a9d8f;
+  --warn: #c9a227;
+  --bad: #c0605a;
+  --radius: 12px;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.start {
+  max-width: 560px;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}
+.start h1 { color: var(--accent); margin-bottom: 0.25rem; }
+.tagline { color: var(--muted); margin-top: 0; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+.card h2 { font-size: 1.1rem; margin-top: 0; }
+
+.status-list { list-style: none; padding: 0; margin: 0; }
+.status-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; }
+.status-label { font-weight: 600; min-width: 6rem; }
+
+.dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+.dot-up { background: var(--ok); }
+.dot-pending { background: var(--warn); }
+.dot-down { background: var(--bad); }

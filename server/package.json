@@ -1,0 +1,20 @@
+{
+  "name": "stepbystep-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "REST API of StepByStep, a visual routine planner",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --watch --env-file=.env server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
+  }
+}
