@@ -7,6 +7,7 @@ import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import profilesRouter from './routes/profiles.js';
 import activitiesRouter from './routes/activities.js';
+import routinesRouter from './routes/routines.js';
 import { requireAuth } from './middleware/auth.js';
 
 // Builds the Express app. Kept apart from server.js (which connects to the
@@ -29,6 +30,7 @@ app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profiles', requireAuth, profilesRouter);
 app.use('/api/activities', requireAuth, activitiesRouter);
+app.use('/api/routines', requireAuth, routinesRouter);
 
 // 6. Unknown /api paths, 7. then the error handler, always last.
 app.use('/api', notFound);

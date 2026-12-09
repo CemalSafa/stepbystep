@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createActivity, deleteActivity, getActivity, updateActivity } from '../api/activities.js';
 import ActivityEditor from '../components/ActivityEditor.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import ConfirmDelete from '../components/ConfirmDelete.jsx';
 
 // /activities/new   -> an empty editor; saving creates the activity
 // /activities/:id   -> the saved activity in the editor; save, or delete it
@@ -62,48 +63,12 @@ function EditActivity({ id, onDone }) {
         onSubmit={async (body) => { await updateActivity(id, body); onDone(); }}
         onCancel={onDone}
       >
-        <DeleteActivity activity={activity} onDeleted={onDone} />
+        <ConfirmDelete
+          buttonLabel="Delete activity"
+          question={`Delete “${activity.title}”? It will be removed from the activity list.`}
+          onConfirm={async () => { await deleteActivity(activity.id); onDone(); }}
+        />
       </ActivityEditor>
     </>
-  );
-}
-
-// Asks inside the page (no pop-up window) before deleting.
-function DeleteActivity({ activity, onDeleted }) {
-  const [confirming, setConfirming] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(null);
-
-  async function handleDelete() {
-    setPending(true);
-    setError(null);
-    try {
-      await deleteActivity(activity.id);
-      onDeleted();
-    } catch (err) {
-      setError(err);
-      setPending(false);
-    }
-  }
-
-  return (
-    <div className="delete-zone">
-      <ErrorMessage error={error} />
-      {confirming ? (
-        <div className="confirm" role="group" aria-label="Confirm delete">
-          <p>Delete &ldquo;{activity.title}&rdquo;? It will be removed from the activity list.</p>
-          <div className="form-actions">
-            <button className="button danger" type="button" onClick={handleDelete} disabled={pending}>
-              {pending ? 'Deleting...' : 'Yes, delete'}
-            </button>
-            <button className="button" type="button" onClick={() => setConfirming(false)} disabled={pending}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button className="button" type="button" onClick={() => setConfirming(true)}>Delete activity</button>
-      )}
-    </div>
   );
 }

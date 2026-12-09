@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Activity from '../models/Activity.js';
+import Routine from '../models/Routine.js';
 import { asyncRoute } from '../asyncRoute.js';
 import { validateId } from '../middleware/validateId.js';
 
@@ -52,10 +53,26 @@ router.patch('/:id', validateId, asyncRoute(async (req, res) => {
 }));
 
 // DELETE /api/activities/:id -> 204
-// (Step 5 decides what happens to routines that use the activity.)
+// An activity that a routine still uses is not deleted (409): removing it quietly
+// would change a person's day without anyone deciding it. The answer names the
+// routines, so the caregiver knows where to take it out first.
 router.delete('/:id', validateId, asyncRoute(async (req, res) => {
-  const activity = await Activity.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
+  const activity = await Activity.findOne({ _id: req.params.id, owner: req.user._id });
   if (!activity) return notFound(res);
+
+  const usedIn = await Routine.find({ owner: req.user._id, 'items.activity': activity._id })
+    .populate('profile', 'name')
+    .collation({ locale: 'tr' })
+    .sort({ name: 1 });
+  if (usedIn.length > 0) {
+    const names = usedIn.map((r) => `${r.name} (${r.profile?.name ?? 'deleted profile'})`);
+    return res.status(409).json({
+      error: `"${activity.title}" is used in ${usedIn.length === 1 ? 'a routine' : 'routines'}: ${names.join(', ')}. Remove it from ${usedIn.length === 1 ? 'that routine' : 'those routines'} first.`,
+      routines: usedIn.map((r) => ({ id: r.id, name: r.name, profile: r.profile?.name ?? null })),
+    });
+  }
+
+  await activity.deleteOne();
   res.status(204).end();
 }));
 

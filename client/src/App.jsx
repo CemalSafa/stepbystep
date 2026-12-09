@@ -8,6 +8,8 @@ import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import ActivitiesPage from './pages/ActivitiesPage.jsx';
 import ActivityEditorPage from './pages/ActivityEditorPage.jsx';
+import RoutinesPage from './pages/RoutinesPage.jsx';
+import RoutineEditorPage from './pages/RoutineEditorPage.jsx';
 import { ProfilesProvider } from './profiles/ProfilesProvider.jsx';
 
 // Login and Register are public. Every other page is inside ProtectedRoute,
@@ -24,7 +26,9 @@ export default function App() {
         <Route path="activities" element={<ActivitiesPage />} />
         <Route path="activities/new" element={<ActivityEditorPage />} />
         <Route path="activities/:id" element={<ActivityEditorPage />} />
-        <Route path="routines" element={<ComingSoonPage title="Routines" step={5} />} />
+        <Route path="routines" element={<RoutinesPage />} />
+        <Route path="routines/new" element={<RoutineEditorPage />} />
+        <Route path="routines/:id" element={<RoutineEditorPage />} />
         <Route path="focus" element={<ComingSoonPage title="Focus Mode" step={7} />} />
         <Route path="overview" element={<ComingSoonPage title="Weekly Overview" step={8} />} />
         <Route path="settings" element={<SettingsPage />} />
