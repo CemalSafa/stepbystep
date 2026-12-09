@@ -6,6 +6,7 @@ import { malformedJson, notFound, errorHandler } from './middleware/errors.js';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import profilesRouter from './routes/profiles.js';
+import activitiesRouter from './routes/activities.js';
 import { requireAuth } from './middleware/auth.js';
 
 // Builds the Express app. Kept apart from server.js (which connects to the
@@ -27,6 +28,7 @@ app.use(malformedJson);
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profiles', requireAuth, profilesRouter);
+app.use('/api/activities', requireAuth, activitiesRouter);
 
 // 6. Unknown /api paths, 7. then the error handler, always last.
 app.use('/api', notFound);

@@ -36,6 +36,11 @@ export default function Layout() {
       <main className="page">
         <Outlet />
       </main>
+      {/* ARASAAC's licence asks every app that shows its pictograms to credit them. */}
+      <footer className="site-footer">
+        Pictograms: Sergio Palao. Origin: <a href="https://arasaac.org" target="_blank" rel="noreferrer">ARASAAC</a>.
+        License: CC (BY-NC-SA). Owner: Government of Aragón (Spain).
+      </footer>
     </div>
   );
 }

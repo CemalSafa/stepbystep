@@ -45,8 +45,15 @@ npm run dev                     # http://localhost:5173
 | `GET /api/profiles` | Bearer token | `200` the caller's profiles, by name | `401` |
 | `POST /api/profiles` `{ name, ageGroup?, color?, notes? }` | Bearer token | `201` + `Location` | `400` invalid fields, `409` same name twice (case-insensitive) |
 | `GET`, `PATCH`, `DELETE /api/profiles/:id` | Bearer token | `200` / `200` / `204` | `400` malformed id, `404` not found **or another caregiver's profile** |
+| `GET /api/activities` | Bearer token | `200` the caller's activities, by title | `401` |
+| `POST /api/activities` `{ title, durationMinutes, pictogramId?, steps? }` | Bearer token | `201` + `Location` | `400` invalid fields |
+| `GET`, `PATCH`, `DELETE /api/activities/:id` | Bearer token | `200` / `200` / `204` | `400` malformed id, `404` not found **or another caregiver's activity** |
 
 A profile is a person the caregiver supports: `name` (up to 40 characters), `ageGroup` (`child`, `teen`, `adult`), `color` (`teal`, `sky`, `sand`, `rose`, `lilac`, `sage`) and `notes` (up to 500 characters). The server sets `owner` from the token and ignores an `owner` in the body.
+
+An activity is one thing to do: `title` (up to 60 characters), `durationMinutes` (whole number, 1 to 240), `pictogramId` (an ARASAAC pictogram id or `null`) and `steps` (up to 20, in order, each `{ text, pictogramId }`; `PATCH` replaces the whole list). Activities belong to the caregiver and can be used in the routines of every profile.
+
+Pictures come from [ARASAAC](https://arasaac.org). The browser searches its public API directly (`https://api.arasaac.org/v1/pictograms/{en|tr}/search/{text}`, no key, our token is never sent there) and loads images from `https://static.arasaac.org/pictograms/{id}/{id}_300.png`; the database stores only the id. Pictograms: Sergio Palao. Origin: ARASAAC (https://arasaac.org). License: CC (BY-NC-SA). Owner: Government of Aragón (Spain).
 
 Passwords are stored as bcrypt hashes (cost 12). The token is an HS256 JWT that carries only the user id (`sub`) and expires after `JWT_EXPIRES_IN`; the client sends it as `Authorization: Bearer <token>`.
 
@@ -65,15 +72,20 @@ server/
   passwords.js          bcrypt cost and password rules (8 characters to 72 bytes)
   models/User.js        caregiver account: name, email, passwordHash (never sent)
   models/Profile.js     a person the caregiver supports; unique name per caregiver
+  models/Activity.js    title, main pictogram id, duration, ordered steps
   middleware/           request logger, requireAuth, validateId, malformed JSON, 404, error handler
-  routes/               one router per resource: health, auth, profiles
+  routes/               one router per resource: health, auth, profiles, activities
 client/src/
   api/request.js        the only place that calls fetch; adds the Bearer token, reports 401s
-  api/health.js, auth.js, profiles.js
+  api/health.js, auth.js, profiles.js, activities.js
+  pictograms/arasaac.js ARASAAC search and image addresses (plain fetch, no token)
+  activities/steps.js   step keys in the browser, form values -> API body
   auth/                 AuthProvider (session in localStorage), useAuth, ProtectedRoute
   profiles/             ProfilesProvider: the caregiver's profiles and the selected one
   components/Layout.jsx navigation bar shared by every caregiver page
   components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
-  pages/                Login, Register, Dashboard (profiles), Settings, placeholders for later steps
+  components/           PictogramCard, PictogramSearch, StepListEditor, ActivityEditor
+  pages/                Login, Register, Dashboard (profiles), Activities, ActivityEditor, Settings,
+                        placeholders for later steps
   App.jsx               the routes; everything except login and register is protected
 ```
