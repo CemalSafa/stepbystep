@@ -52,6 +52,21 @@ export function weekdayOf(date) {
   return EVERY_DAY[(sundayFirst + 6) % 7];
 }
 
+// "2026-12-10" + 3 -> "2026-12-13"; also across months and years
+export function addDays(date, days) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10); // safe here: the date is UTC midnight
+}
+
+// The Monday of the week the date is in: "2026-12-10" (Thu) -> "2026-12-07"
+export const startOfWeek = (date) => addDays(date, -EVERY_DAY.indexOf(weekdayOf(date)));
+
+// "2026-12-10" -> "10 Dec"
+export function formatShortDay(date) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
 // "2026-12-10" -> "Thursday 10 December"
 export function formatDay(date) {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {

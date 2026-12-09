@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import DailyLog, { isCalendarDate, weekdayOf } from '../models/DailyLog.js';
+import DailyLog, { MOODS, isCalendarDate, weekdayOf } from '../models/DailyLog.js';
+import Profile from '../models/Profile.js';
 import Routine from '../models/Routine.js';
 import { asyncRoute } from '../asyncRoute.js';
 
@@ -15,7 +16,7 @@ const bad = (res, error) => res.status(400).json({ error });
 // The day's log, or the same shape with nothing done when there is no log yet.
 async function dayLog(owner, profile, date) {
   const log = await DailyLog.findOne({ owner, profile, date });
-  return log ?? { profile: String(profile), date, completed: [] };
+  return log ?? { profile: String(profile), date, completed: [], mood: null, moodAt: null };
 }
 
 // GET /api/logs?profile=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD -> the days that have a log, by date
@@ -81,6 +82,27 @@ router.delete('/completions', asyncRoute(async (req, res) => {
     { $pull: { completed: { routine, time } } }
   );
   res.status(200).json(await dayLog(req.user._id, profile, date));
+}));
+
+// PUT /api/logs/mood { profile, date, mood } -> 200 the day's log
+// The mood check-in at the end of the day (proposal, Figure 4). PUT, because it
+// sets the day's one mood: sending the same request again changes nothing, and
+// another mood replaces the first one.
+router.put('/mood', asyncRoute(async (req, res) => {
+  const { profile, date, mood } = req.body ?? {};
+  if (!isId(profile)) return bad(res, 'profile must be a profile id');
+  if (!isCalendarDate(date)) return bad(res, 'date must be a calendar date in YYYY-MM-DD form');
+  if (!MOODS.includes(mood)) return bad(res, `mood must be one of: ${MOODS.join(', ')}`);
+  // Someone else's profile gets the same answer as a missing one.
+  if (!(await Profile.exists({ _id: profile, owner: req.user._id }))) return bad(res, 'Profile not found');
+
+  // One operation: creates the day's log if there is none yet, otherwise sets its mood.
+  const log = await DailyLog.findOneAndUpdate(
+    { owner: req.user._id, profile, date },
+    { $set: { mood, moodAt: new Date() } },
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
+  );
+  res.status(200).json(log);
 }));
 
 export default router;

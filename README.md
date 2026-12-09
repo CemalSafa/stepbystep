@@ -54,6 +54,7 @@ npm run dev                     # http://localhost:5173
 | `GET /api/logs?profile=<id>&from=<date>&to=<date>` | Bearer token | `200` the days that have a log, by date (at most 62 days) | `400` malformed id or date, `from` after `to` |
 | `POST /api/logs/completions` `{ profile, date, routine, time }` | Bearer token | `200` the day's log; marking the same item twice adds nothing | `400` invalid date, a routine that is not the caller's or not this profile's, not planned that weekday, or no activity at that time |
 | `DELETE /api/logs/completions?profile=&date=&routine=&time=` | Bearer token | `200` the day's log without that entry | `400` malformed id or date |
+| `PUT /api/logs/mood` `{ profile, date, mood }` | Bearer token | `200` the day's log with that mood (creates the log if needed; a new mood replaces the old one) | `400` invalid date, a mood not in happy / okay / tired / sad / scared / angry, a profile that is not the caller's |
 
 A profile is a person the caregiver supports: `name` (up to 40 characters), `ageGroup` (`child`, `teen`, `adult`), `color` (`teal`, `sky`, `sand`, `rose`, `lilac`, `sage`) and `notes` (up to 500 characters). The server sets `owner` from the token and ignores an `owner` in the body.
 
@@ -94,6 +95,8 @@ client/src/
   activities/steps.js   step keys in the browser, form values -> API body
   routines/time.js      days of the week, "HH:MM" arithmetic, today's date
   routines/plan.js      a day's plan from the routines, with done / now / later
+  routines/week.js      a week of logs next to each day's plan (weekly overview)
+  moods/moods.js        the six moods and their ARASAAC faces
   routines/useToday.js  today's date, moving on at midnight
   focus/useCountdown.js       a pausable countdown worked out from the clock
   focus/useHoldToConfirm.js   "hold for 3 seconds" with mouse, touch or keyboard
@@ -103,9 +106,10 @@ client/src/
   components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
   components/           PictogramCard, PictogramSearch, StepListEditor, ActivityEditor,
                         RoutineEditor, ProfileSwitcher, ConfirmDelete, TodayPlan,
-                        NowNextBoard, VisualTimer, StepViewer, HoldToExitButton
+                        NowNextBoard, VisualTimer, StepViewer, HoldToExitButton,
+                        MoodPicker
   pages/                Login, Register, Dashboard (profiles, today's plan), Activities, ActivityEditor,
-                        Routines, RoutineEditor, Focus (no menu), Settings,
-                        placeholders for later steps
+                        Routines, RoutineEditor, Focus (no menu, mood check-in),
+                        Overview (weekly), Settings
   App.jsx               the routes; everything except login and register is protected
 ```

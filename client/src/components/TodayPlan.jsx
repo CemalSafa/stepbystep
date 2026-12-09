@@ -4,6 +4,7 @@ import { getDayLog, markDone, undoDone } from '../api/logs.js';
 import { buildDayPlan, withStatus } from '../routines/plan.js';
 import { formatDay } from '../routines/time.js';
 import { useToday } from '../routines/useToday.js';
+import { moodOf } from '../moods/moods.js';
 import PictogramCard from './PictogramCard.jsx';
 import ErrorMessage from './ErrorMessage.jsx';
 
@@ -14,6 +15,18 @@ export default function TodayPlan({ profile, routines }) {
   const today = useToday();
   // key: a new day starts with a fresh log (and a fresh request)
   return <DayPlan key={today} profile={profile} routines={routines} date={today} />;
+}
+
+// The mood chosen at the end of the day in Focus Mode, if there is one yet.
+function TodayMood({ mood, name }) {
+  if (!mood) return null;
+  return (
+    // a div, not a p: the picture is a <figure>, which a paragraph cannot hold
+    <div className="today-mood">
+      <PictogramCard id={mood.pictogramId} alt="" size="xs" />
+      <span>{name} feels <strong>{mood.label.toLowerCase()}</strong> today.</span>
+    </div>
+  );
 }
 
 function DayPlan({ profile, routines, date }) {
@@ -112,6 +125,7 @@ function DayPlan({ profile, routines, date }) {
           </span>
         </div>
         {doneCount === total && <p className="all-done">All done for today. Well done, {profile.name}!</p>}
+        <TodayMood mood={moodOf(log.mood)} name={profile.name} />
       </>
     );
   }

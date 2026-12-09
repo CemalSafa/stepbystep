@@ -6,7 +6,7 @@ import { useProfiles } from '../profiles/useProfiles.js';
 export default function ProfileSwitcher() {
   const { profiles, selected, select } = useProfiles();
   return (
-    <div className="profile-switcher" role="group" aria-label="Whose routines">
+    <div className="profile-switcher" role="group" aria-label="Choose a person">
       {profiles.map((p) => (
         <button key={p.id} type="button" className="profile-chip" aria-pressed={p.id === selected?.id}
           onClick={() => select(p.id)}>

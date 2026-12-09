@@ -3,10 +3,15 @@ import { toJSONTransform } from './transform.js';
 import { DAYS } from './Routine.js';
 
 // One document per person per calendar day: what was done that day (Focus Mode's
-// "I'm done", or the caregiver on the dashboard). Step 8 adds the day's mood.
-// The proposal's architecture calls this collection dailyLogs.
+// "I'm done", or the caregiver on the dashboard) and how the person felt (the mood
+// check-in at the end of the day). The proposal's architecture calls this
+// collection dailyLogs.
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// The moods a person can choose, from good to hard. The client shows each one
+// with its own ARASAAC face; the database keeps only the word.
+export const MOODS = ['happy', 'okay', 'tired', 'sad', 'scared', 'angry'];
 
 // "2026-12-10" -> true; "2026-02-30" and "10.12.2026" -> false
 export function isCalendarDate(value) {
@@ -46,6 +51,13 @@ const dailyLogSchema = new mongoose.Schema(
       validate: { validator: isCalendarDate, message: 'date must be a calendar date in YYYY-MM-DD form' },
     },
     completed: { type: [completionSchema], default: [] },
+    // How the person felt that day; null until they choose. Choosing again replaces it.
+    mood: {
+      type: String,
+      enum: { values: MOODS, message: `mood must be one of: ${MOODS.join(', ')}` },
+      default: null,
+    },
+    moodAt: { type: Date, default: null },
   },
   { timestamps: true, toJSON: { transform: toJSONTransform } }
 );

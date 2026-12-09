@@ -4,13 +4,13 @@ import Layout from './components/Layout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
-import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import ActivitiesPage from './pages/ActivitiesPage.jsx';
 import ActivityEditorPage from './pages/ActivityEditorPage.jsx';
 import RoutinesPage from './pages/RoutinesPage.jsx';
 import RoutineEditorPage from './pages/RoutineEditorPage.jsx';
 import FocusPage from './pages/FocusPage.jsx';
+import OverviewPage from './pages/OverviewPage.jsx';
 import { ProfilesProvider } from './profiles/ProfilesProvider.jsx';
 
 // Login and Register are public. Every other page is inside ProtectedRoute,
@@ -35,7 +35,7 @@ export default function App() {
           <Route path="routines" element={<RoutinesPage />} />
           <Route path="routines/new" element={<RoutineEditorPage />} />
           <Route path="routines/:id" element={<RoutineEditorPage />} />
-          <Route path="overview" element={<ComingSoonPage title="Weekly Overview" step={8} />} />
+          <Route path="overview" element={<OverviewPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

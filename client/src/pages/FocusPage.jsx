@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { listActivities } from '../api/activities.js';
-import { getDayLog, markDone } from '../api/logs.js';
+import { getDayLog, markDone, setMood } from '../api/logs.js';
 import { listRoutines } from '../api/routines.js';
 import { useProfiles } from '../profiles/useProfiles.js';
 import { buildDayPlan, withStatus } from '../routines/plan.js';
 import { useToday } from '../routines/useToday.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import HoldToExitButton from '../components/HoldToExitButton.jsx';
+import MoodPicker from '../components/MoodPicker.jsx';
 import NowNextBoard from '../components/NowNextBoard.jsx';
 import StepViewer from '../components/StepViewer.jsx';
 import VisualTimer from '../components/VisualTimer.jsx';
@@ -62,6 +63,34 @@ function ProgressDots({ items, doneCount }) {
         {'★'.repeat(doneCount)}
       </span>
     </div>
+  );
+}
+
+// The end of the day: "How do you feel?" (proposal, Figure 4: "All done + mood
+// check-in"). The answer is saved in the day's log; the caregiver sees it in the
+// weekly overview. Another tap changes it.
+function MoodCheckIn({ profile, date, mood, onSaved }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function choose(value) {
+    setSaving(true);
+    setError(null);
+    try {
+      onSaved(await setMood({ profile: profile.id, date, mood: value }));
+    } catch (err) {
+      setError(err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="mood-check-in">
+      <h2 id="mood-question">{mood ? 'Thank you!' : 'How do you feel?'}</h2>
+      <MoodPicker value={mood} onChange={choose} disabled={saving} labelId="mood-question" />
+      <ErrorMessage error={error} />
+    </section>
   );
 }
 
@@ -128,6 +157,7 @@ function FocusDay({ profile, date, onExit }) {
           <p className="focus-big">All done for today!</p>
           <p className="stars stars-big" role="img" aria-label={`${doneCount} stars`}>{'★'.repeat(doneCount)}</p>
           <p>Well done, {profile.name}.</p>
+          <MoodCheckIn profile={profile} date={date} mood={log.mood} onSaved={setLog} />
         </div>
       </FocusFrame>
     );
