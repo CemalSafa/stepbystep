@@ -42,6 +42,11 @@ npm run dev                     # http://localhost:5173
 | `POST /api/auth/register` `{ name, email, password }` | none | `201` the new user (never the password hash) | `400` invalid name, email or password, `409` email taken |
 | `POST /api/auth/login` `{ email, password }` | none | `200 { token, user }` | `400` missing fields, `401` wrong email or password (one answer for both) |
 | `GET /api/auth/me` | Bearer token | `200` the logged-in user | `401` |
+| `GET /api/profiles` | Bearer token | `200` the caller's profiles, by name | `401` |
+| `POST /api/profiles` `{ name, ageGroup?, color?, notes? }` | Bearer token | `201` + `Location` | `400` invalid fields, `409` same name twice (case-insensitive) |
+| `GET`, `PATCH`, `DELETE /api/profiles/:id` | Bearer token | `200` / `200` / `204` | `400` malformed id, `404` not found **or another caregiver's profile** |
+
+A profile is a person the caregiver supports: `name` (up to 40 characters), `ageGroup` (`child`, `teen`, `adult`), `color` (`teal`, `sky`, `sand`, `rose`, `lilac`, `sage`) and `notes` (up to 500 characters). The server sets `owner` from the token and ignores an `owner` in the body.
 
 Passwords are stored as bcrypt hashes (cost 12). The token is an HS256 JWT that carries only the user id (`sub`) and expires after `JWT_EXPIRES_IN`; the client sends it as `Authorization: Bearer <token>`.
 
@@ -59,13 +64,16 @@ server/
   tokens.js             signToken / verifyToken (HS256 only)
   passwords.js          bcrypt cost and password rules (8 characters to 72 bytes)
   models/User.js        caregiver account: name, email, passwordHash (never sent)
-  middleware/           request logger, requireAuth, malformed JSON, 404, error handler
-  routes/               one router per resource: health, auth
+  models/Profile.js     a person the caregiver supports; unique name per caregiver
+  middleware/           request logger, requireAuth, validateId, malformed JSON, 404, error handler
+  routes/               one router per resource: health, auth, profiles
 client/src/
   api/request.js        the only place that calls fetch; adds the Bearer token, reports 401s
-  api/health.js, auth.js
+  api/health.js, auth.js, profiles.js
   auth/                 AuthProvider (session in localStorage), useAuth, ProtectedRoute
+  profiles/             ProfilesProvider: the caregiver's profiles and the selected one
   components/Layout.jsx navigation bar shared by every caregiver page
-  pages/                Login, Register, Dashboard, placeholders for later steps
+  components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
+  pages/                Login, Register, Dashboard (profiles), Settings, placeholders for later steps
   App.jsx               the routes; everything except login and register is protected
 ```

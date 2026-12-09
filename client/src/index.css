@@ -96,3 +96,65 @@ a { color: var(--accent); }
 .notice {
   background: #fdf6e3; border: 1px solid #ecdcae; border-radius: 8px; padding: 0.5rem 0.9rem;
 }
+
+/* ---------- step 3: profiles on the dashboard ---------- */
+
+.color-teal  { --swatch: #9fd8cf; }
+.color-sky   { --swatch: #a9cfe8; }
+.color-sand  { --swatch: #ecd9a8; }
+.color-rose  { --swatch: #efbcbc; }
+.color-lilac { --swatch: #cbbde6; }
+.color-sage  { --swatch: #bfd4b0; }
+
+.avatar {
+  display: inline-grid; place-items: center; flex: none;
+  border-radius: 50%; background: var(--swatch); color: #2f3437; font-weight: 700;
+}
+.avatar-md { width: 2.6rem; height: 2.6rem; }
+.avatar-lg { width: 4rem; height: 4rem; font-size: 1.6rem; }
+
+.dashboard { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 720px) { .dashboard { grid-template-columns: 1fr; } }
+.card h2 { font-size: 1.1rem; margin-top: 0; }
+
+.profile-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.4rem; }
+.profile-card {
+  width: 100%; display: flex; align-items: center; gap: 0.75rem; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+  padding: 0.5rem 0.6rem; border-radius: 10px;
+  border: 2px solid transparent; background: transparent;
+}
+.profile-card:hover { background: var(--bg); }
+.profile-card.selected { border-color: var(--accent); background: #eef7f5; }
+.profile-card-text { display: grid; line-height: 1.25; }
+.profile-card-name { font-weight: 600; }
+.add-button { width: 100%; }
+
+.profile-heading { display: flex; align-items: center; gap: 1rem; }
+.profile-heading h2 { margin: 0; font-size: 1.4rem; }
+.profile-heading p { margin: 0; }
+.notes { background: var(--bg); border-radius: 8px; padding: 0.6rem 0.8rem; white-space: pre-wrap; }
+.placeholder-line { border-top: 1px dashed #d6d3ca; padding-top: 0.75rem; margin-bottom: 0; }
+.empty-state { text-align: center; padding: 1.5rem 0; }
+
+.form select, .form textarea {
+  font: inherit; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid #cfccc3; background: #fff;
+}
+.form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.form .form-actions .button { margin-top: 0; }
+.button.danger { background: #b5544e; border-color: #b5544e; color: #fff; }
+.confirm { background: #fbeeed; border: 1px solid #e7c3c0; border-radius: 8px; padding: 0.6rem 0.9rem; margin-top: 1rem; }
+.confirm p { margin: 0; }
+
+.color-field { border: 0; padding: 0; margin: 0.5rem 0 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.color-field legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; }
+.swatch {
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--swatch);
+  border: 3px solid transparent; cursor: pointer; position: relative;
+}
+.swatch:has(input:checked) { border-color: #2f3437; }
+.swatch:has(input:focus-visible) { outline: 3px solid #8fd3c9; outline-offset: 2px; }
+.swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

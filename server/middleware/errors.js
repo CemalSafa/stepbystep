@@ -31,9 +31,10 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: `Invalid value for ${err.path}` });
   }
   if (err.code === 11000) {
-    const message = 'email' in (err.keyPattern ?? {})
-      ? 'An account with this email already exists'
-      : 'This item already exists';
+    const key = err.keyPattern ?? {};
+    let message = 'This item already exists';
+    if ('email' in key) message = 'An account with this email already exists';
+    else if ('owner' in key && 'name' in key) message = 'You already have a profile with this name';
     return res.status(409).json({ error: message });
   }
 

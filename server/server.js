@@ -2,13 +2,14 @@ import mongoose from 'mongoose';
 import app from './app.js';
 import { PORT, MONGODB_URI } from './config.js';
 import User from './models/User.js';
+import Profile from './models/Profile.js';
 
 // Connect to the database first and only then accept requests,
 // so no request arrives while the database is not ready.
 try {
   await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
-  // builds the unique index on email before the first registration can arrive
-  await User.init();
+  // builds the unique indexes (email; owner + profile name) before requests arrive
+  await Promise.all([User.init(), Profile.init()]);
   console.log('Connected to MongoDB');
 } catch (err) {
   console.error('Could not connect to MongoDB:', err.message);
