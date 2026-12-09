@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Profile from '../models/Profile.js';
 import Routine from '../models/Routine.js';
+import DailyLog from '../models/DailyLog.js';
 import { asyncRoute } from '../asyncRoute.js';
 import { validateId } from '../middleware/validateId.js';
 
@@ -55,13 +56,16 @@ router.patch('/:id', validateId, asyncRoute(async (req, res) => {
 }));
 
 // DELETE /api/profiles/:id -> 204
-// The person's routines are deleted with them (their logs too, from step 7 on).
-// The profile goes first: if deleting the routines then failed, they would only be
-// left over unseen, while the other order could lose routines of a profile that stays.
+// The person's routines and daily logs are deleted with them.
+// The profile goes first: if deleting the rest then failed, it would only be
+// left over unseen, while the other order could lose data of a profile that stays.
 router.delete('/:id', validateId, asyncRoute(async (req, res) => {
   const profile = await Profile.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
   if (!profile) return notFound(res);
-  await Routine.deleteMany({ owner: req.user._id, profile: profile._id });
+  await Promise.all([
+    Routine.deleteMany({ owner: req.user._id, profile: profile._id }),
+    DailyLog.deleteMany({ owner: req.user._id, profile: profile._id }),
+  ]);
   res.status(204).end();
 }));
 

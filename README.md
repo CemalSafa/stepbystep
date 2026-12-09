@@ -44,19 +44,24 @@ npm run dev                     # http://localhost:5173
 | `GET /api/auth/me` | Bearer token | `200` the logged-in user | `401` |
 | `GET /api/profiles` | Bearer token | `200` the caller's profiles, by name | `401` |
 | `POST /api/profiles` `{ name, ageGroup?, color?, notes? }` | Bearer token | `201` + `Location` | `400` invalid fields, `409` same name twice (case-insensitive) |
-| `GET`, `PATCH`, `DELETE /api/profiles/:id` | Bearer token | `200` / `200` / `204` (also deletes the profile's routines) | `400` malformed id, `404` not found **or another caregiver's profile** |
+| `GET`, `PATCH`, `DELETE /api/profiles/:id` | Bearer token | `200` / `200` / `204` (also deletes the profile's routines and daily logs) | `400` malformed id, `404` not found **or another caregiver's profile** |
 | `GET /api/activities` | Bearer token | `200` the caller's activities, by title | `401` |
 | `POST /api/activities` `{ title, durationMinutes, pictogramId?, steps? }` | Bearer token | `201` + `Location` | `400` invalid fields |
 | `GET`, `PATCH`, `DELETE /api/activities/:id` | Bearer token | `200` / `200` / `204` | `400` malformed id, `404` not found **or another caregiver's activity**, `409` delete while a routine uses it |
 | `GET /api/routines?profile=<id>` | Bearer token | `200` the caller's routines (of one profile), by name, activities filled in | `400` malformed profile id |
 | `POST /api/routines` `{ profile, name, days, items? }` | Bearer token | `201` + `Location` | `400` invalid fields, or a profile / activity that is not the caller's |
 | `GET`, `PATCH`, `DELETE /api/routines/:id` | Bearer token | `200` / `200` / `204` | `400`, `404` not found **or another caregiver's routine** |
+| `GET /api/logs?profile=<id>&from=<date>&to=<date>` | Bearer token | `200` the days that have a log, by date (at most 62 days) | `400` malformed id or date, `from` after `to` |
+| `POST /api/logs/completions` `{ profile, date, routine, time }` | Bearer token | `200` the day's log; marking the same item twice adds nothing | `400` invalid date, a routine that is not the caller's or not this profile's, not planned that weekday, or no activity at that time |
+| `DELETE /api/logs/completions?profile=&date=&routine=&time=` | Bearer token | `200` the day's log without that entry | `400` malformed id or date |
 
 A profile is a person the caregiver supports: `name` (up to 40 characters), `ageGroup` (`child`, `teen`, `adult`), `color` (`teal`, `sky`, `sand`, `rose`, `lilac`, `sage`) and `notes` (up to 500 characters). The server sets `owner` from the token and ignores an `owner` in the body.
 
 An activity is one thing to do: `title` (up to 60 characters), `durationMinutes` (whole number, 1 to 240), `pictogramId` (an ARASAAC pictogram id or `null`) and `steps` (up to 20, in order, each `{ text, pictogramId }`; `PATCH` replaces the whole list). Activities belong to the caregiver and can be used in the routines of every profile.
 
 A routine puts activities in time order for one profile: `name` (up to 40 characters), `days` (one or more of `mon` … `sun`) and `items` (up to 30, each `{ time: "HH:MM", activity: <activity id> }`, no two at the same time). The server sorts items by time and days by week order. Every profile and activity id in the body must belong to the caller; the profile cannot change after creation.
+
+A daily log is one person's calendar day (`date` = `"YYYY-MM-DD"`, the browser's own day): the routine items that were done, each named by routine + time (the time is unique inside a routine). There is at most one log per person and day (unique index). The day's plan is built in the browser from the routines planned for that weekday.
 
 Pictures come from [ARASAAC](https://arasaac.org). The browser searches its public API directly (`https://api.arasaac.org/v1/pictograms/{en|tr}/search/{text}`, no key, our token is never sent there) and loads images from `https://static.arasaac.org/pictograms/{id}/{id}_300.png`; the database stores only the id. Pictograms: Sergio Palao. Origin: ARASAAC (https://arasaac.org). License: CC (BY-NC-SA). Owner: Government of Aragón (Spain).
 
@@ -79,20 +84,23 @@ server/
   models/Profile.js     a person the caregiver supports; unique name per caregiver
   models/Activity.js    title, main pictogram id, duration, ordered steps
   models/Routine.js     one profile's activities by time, on chosen days of the week
+  models/DailyLog.js    one profile's calendar day: which routine items were done
   middleware/           request logger, requireAuth, validateId, malformed JSON, 404, error handler
-  routes/               one router per resource: health, auth, profiles, activities, routines
+  routes/               one router per resource: health, auth, profiles, activities, routines, logs
 client/src/
   api/request.js        the only place that calls fetch; adds the Bearer token, reports 401s
-  api/health.js, auth.js, profiles.js, activities.js, routines.js
+  api/health.js, auth.js, profiles.js, activities.js, routines.js, logs.js
   pictograms/arasaac.js ARASAAC search and image addresses (plain fetch, no token)
   activities/steps.js   step keys in the browser, form values -> API body
-  routines/time.js      days of the week, "HH:MM" arithmetic
+  routines/time.js      days of the week, "HH:MM" arithmetic, today's date
+  routines/plan.js      a day's plan from the routines, with done / now / later
+  routines/useToday.js  today's date, moving on at midnight
   auth/                 AuthProvider (session in localStorage), useAuth, ProtectedRoute
   profiles/             ProfilesProvider: the caregiver's profiles and the selected one
   components/Layout.jsx navigation bar shared by every caregiver page
   components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
   components/           PictogramCard, PictogramSearch, StepListEditor, ActivityEditor,
-                        RoutineEditor, ProfileSwitcher, ConfirmDelete
+                        RoutineEditor, ProfileSwitcher, ConfirmDelete, TodayPlan
   pages/                Login, Register, Dashboard (profiles), Activities, ActivityEditor,
                         Routines, RoutineEditor, Settings,
                         placeholders for later steps

@@ -53,8 +53,6 @@ export default function ProfileDetails({ profile, onEdit, onDelete }) {
           <button className="button" type="button" onClick={() => setConfirming(true)}>Delete</button>
         </div>
       )}
-
-      <p className="muted placeholder-line">Today&apos;s routine for {profile.name} will appear here (step 6).</p>
     </div>
   );
 }

@@ -134,7 +134,6 @@ a { color: var(--accent); }
 .profile-heading h2 { margin: 0; font-size: 1.4rem; }
 .profile-heading p { margin: 0; }
 .notes { background: var(--bg); border-radius: 8px; padding: 0.6rem 0.8rem; white-space: pre-wrap; }
-.placeholder-line { border-top: 1px dashed #d6d3ca; padding-top: 0.75rem; margin-bottom: 0; }
 .empty-state { text-align: center; padding: 1.5rem 0; }
 
 .form select, .form textarea {
@@ -292,4 +291,46 @@ a.button { text-decoration: none; display: inline-block; }
 @media (max-width: 640px) {
   .routine-item { grid-template-columns: auto 1fr auto; }
   .routine-item select { grid-column: 1 / -1; }
+}
+
+/* ---------- step 6: today's plan on the dashboard ---------- */
+
+.today { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px dashed #e5e3dc; }
+.today h3 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+.today-empty p { margin-top: 0; }
+.today-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.today-item {
+  display: grid; grid-template-columns: 3.2rem auto minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem;
+  padding: 0.5rem 0.75rem; border-radius: 10px; background: var(--bg); border: 2px solid transparent;
+}
+.today-time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.today-text { display: grid; min-width: 0; }
+.today-title { font-weight: 600; overflow-wrap: anywhere; }
+.today-text .muted { font-size: 0.85rem; }
+.today-status { font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.today-item.status-done .today-status { color: #1f7a6f; }
+.today-item.status-done .today-title { color: var(--muted); }
+.today-item.status-now { border-color: var(--accent); background: var(--surface); }
+.now-badge {
+  display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em;
+}
+.today-item .icon-button { white-space: nowrap; }
+
+.today-progress { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+.today-progress label { font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
+.today-progress progress {
+  flex: 1; min-width: 8rem; height: 0.7rem; appearance: none; border: 0; border-radius: 999px;
+  background: #e5e3dc; overflow: hidden;
+}
+.today-progress progress::-webkit-progress-bar { background: #e5e3dc; border-radius: 999px; }
+.today-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.today-progress progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+.stars { color: #d9a227; font-size: 1.2rem; letter-spacing: 0.1em; min-height: 1.2em; }
+.all-done { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border-radius: 10px; background: #e3f2ef; color: #1f7a6f; font-weight: 600; }
+.today-actions { margin-top: 1.25rem; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .today-item { grid-template-columns: 3rem auto minmax(0, 1fr); }
+  .today-status, .today-item .icon-button { grid-column: 3; justify-self: start; }
 }

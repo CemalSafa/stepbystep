@@ -14,6 +14,8 @@ export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 export const WEEKEND = ['sat', 'sun'];
 export const EVERY_DAY = DAYS.map((d) => d.value);
 
+const pad = (n) => String(n).padStart(2, '0');
+
 const sameDays = (a, b) => a.length === b.length && a.every((d) => b.includes(d));
 
 // ['mon','tue','wed','thu','fri'] -> "Weekdays"; ['sat','sun'] -> "Weekend"; others listed
@@ -28,10 +30,31 @@ export function describeDays(days) {
 export function addMinutes(time, minutes) {
   const [h, m] = time.split(':').map(Number);
   const total = (((h * 60 + m + minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
 export const toMinutes = (time) => {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
 };
+
+// Calendar days are "YYYY-MM-DD" strings, like the server's daily logs.
+
+// The browser's own calendar day. Not new Date().toISOString(): that is the UTC
+// day, which in Türkiye (UTC+3) is still yesterday between 00:00 and 03:00.
+export function todayISO(now = new Date()) {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// "2026-12-10" -> 'thu' (read as a plain calendar day, so no time zone can move it)
+export function weekdayOf(date) {
+  const sundayFirst = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return EVERY_DAY[(sundayFirst + 6) % 7];
+}
+
+// "2026-12-10" -> "Thursday 10 December"
+export function formatDay(date) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+  });
+}

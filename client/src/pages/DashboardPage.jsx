@@ -1,17 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { listRoutines } from '../api/routines.js';
 import { useAuth } from '../auth/useAuth.js';
 import { useProfiles } from '../profiles/useProfiles.js';
 import ProfileCard from '../components/ProfileCard.jsx';
 import ProfileDetails from '../components/ProfileDetails.jsx';
 import ProfileForm from '../components/ProfileForm.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import TodayPlan from '../components/TodayPlan.jsx';
 
 // Left: the people the caregiver supports. Right: the selected person, or the
-// form to add or edit one (proposal, Figure 1). Step 6 adds today's routine.
+// form to add or edit one, and below it today's plan (proposal, Figure 1).
 export default function DashboardPage() {
   const { user } = useAuth();
   const { profiles, status, error, selected, select, add, update, remove, reload } = useProfiles();
   const [mode, setMode] = useState('view'); // 'view' | 'add' | 'edit'
+  // All routines of the caregiver, loaded once: they give the routine count on
+  // each person's card and the selected person's plan for today.
+  const [routines, setRoutines] = useState(null);
+  const [routinesError, setRoutinesError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listRoutines(undefined, controller.signal)
+      .then(setRoutines)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setRoutinesError(err);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const routinesOf = (profileId) => routines?.filter((r) => r.profile === profileId);
 
   function selectProfile(id) {
     select(id);
@@ -46,12 +64,17 @@ export default function DashboardPage() {
     );
   } else if (selected) {
     panel = (
-      <ProfileDetails
-        key={selected.id}
-        profile={selected}
-        onEdit={() => setMode('edit')}
-        onDelete={remove}
-      />
+      <>
+        <ProfileDetails
+          key={selected.id}
+          profile={selected}
+          onEdit={() => setMode('edit')}
+          onDelete={remove}
+        />
+        {routinesError
+          ? <ErrorMessage error={routinesError} />
+          : <TodayPlan key={`today-${selected.id}`} profile={selected} routines={routinesOf(selected.id) ?? null} />}
+      </>
     );
   } else {
     panel = (
@@ -83,7 +106,8 @@ export default function DashboardPage() {
           <ul className="profile-list">
             {profiles.map((p) => (
               <li key={p.id}>
-                <ProfileCard profile={p} selected={mode !== 'add' && selected?.id === p.id} onSelect={selectProfile} />
+                <ProfileCard profile={p} selected={mode !== 'add' && selected?.id === p.id} onSelect={selectProfile}
+                  routineCount={routinesOf(p.id)?.length} />
               </li>
             ))}
           </ul>
