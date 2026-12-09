@@ -95,14 +95,17 @@ client/src/
   routines/time.js      days of the week, "HH:MM" arithmetic, today's date
   routines/plan.js      a day's plan from the routines, with done / now / later
   routines/useToday.js  today's date, moving on at midnight
+  focus/useCountdown.js       a pausable countdown worked out from the clock
+  focus/useHoldToConfirm.js   "hold for 3 seconds" with mouse, touch or keyboard
   auth/                 AuthProvider (session in localStorage), useAuth, ProtectedRoute
   profiles/             ProfilesProvider: the caregiver's profiles and the selected one
   components/Layout.jsx navigation bar shared by every caregiver page
   components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
   components/           PictogramCard, PictogramSearch, StepListEditor, ActivityEditor,
-                        RoutineEditor, ProfileSwitcher, ConfirmDelete, TodayPlan
-  pages/                Login, Register, Dashboard (profiles), Activities, ActivityEditor,
-                        Routines, RoutineEditor, Settings,
+                        RoutineEditor, ProfileSwitcher, ConfirmDelete, TodayPlan,
+                        NowNextBoard, VisualTimer, StepViewer, HoldToExitButton
+  pages/                Login, Register, Dashboard (profiles, today's plan), Activities, ActivityEditor,
+                        Routines, RoutineEditor, Focus (no menu), Settings,
                         placeholders for later steps
   App.jsx               the routes; everything except login and register is protected
 ```
