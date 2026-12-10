@@ -15,6 +15,9 @@ import { requireAuth } from './middleware/auth.js';
 // Builds the Express app. Kept apart from server.js (which connects to the
 // database and listens), so the order of the middleware is visible in one place.
 const app = express();
+// Express adds "X-Powered-By: Express" to every response. It helps no browser,
+// it only tells an attacker which software to look up, so it is switched off.
+app.disable('x-powered-by');
 
 // 1. Log every request, also the ones rejected later.
 app.use(requestLogger);
