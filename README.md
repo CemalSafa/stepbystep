@@ -101,6 +101,8 @@ client/src/
   focus/useCountdown.js       a pausable countdown worked out from the clock
   focus/useHoldToConfirm.js   "hold for 3 seconds" with mouse, touch or keyboard
   auth/                 AuthProvider (session in localStorage), useAuth, ProtectedRoute
+  settings/             SettingsProvider (useReducer + localStorage): calm mode, text size, theme
+                        of this device, put on <html> as data-calm / data-text / data-theme
   profiles/             ProfilesProvider: the caregiver's profiles and the selected one
   components/Layout.jsx navigation bar shared by every caregiver page
   components/Profile*   ProfileCard, ProfileAvatar, ProfileForm, ProfileDetails
@@ -110,6 +112,6 @@ client/src/
                         MoodPicker
   pages/                Login, Register, Dashboard (profiles, today's plan), Activities, ActivityEditor,
                         Routines, RoutineEditor, Focus (no menu, mood check-in),
-                        Overview (weekly), Settings
+                        Overview (weekly), Settings (calm mode, text size, theme)
   App.jsx               the routes; everything except login and register is protected
 ```

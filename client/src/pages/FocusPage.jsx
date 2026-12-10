@@ -6,6 +6,7 @@ import { listRoutines } from '../api/routines.js';
 import { useProfiles } from '../profiles/useProfiles.js';
 import { buildDayPlan, withStatus } from '../routines/plan.js';
 import { useToday } from '../routines/useToday.js';
+import { useSettings } from '../settings/useSettings.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import HoldToExitButton from '../components/HoldToExitButton.jsx';
 import MoodPicker from '../components/MoodPicker.jsx';
@@ -53,15 +54,25 @@ function FocusFrame({ onExit, title, bar, children }) {
   );
 }
 
+// Calm mode leaves the stars out: fewer things on the screen, and no reward to
+// chase. The dots still show how far the day has come.
+function Stars({ count, big = false }) {
+  const { calmMode } = useSettings().settings;
+  if (calmMode) return null;
+  return (
+    <span className={big ? 'stars stars-big' : 'stars'} role="img" aria-label={`${count} ${count === 1 ? 'star' : 'stars'}`}>
+      {'★'.repeat(count)}
+    </span>
+  );
+}
+
 function ProgressDots({ items, doneCount }) {
   return (
     <div className="focus-progress">
       <ol className="progress-dots" aria-label={`${doneCount} of ${items.length} done`}>
         {items.map((item) => <li key={item.key} className={item.status} />)}
       </ol>
-      <span className="stars" role="img" aria-label={`${doneCount} ${doneCount === 1 ? 'star' : 'stars'}`}>
-        {'★'.repeat(doneCount)}
-      </span>
+      <Stars count={doneCount} />
     </div>
   );
 }
@@ -155,7 +166,7 @@ function FocusDay({ profile, date, onExit }) {
       <FocusFrame onExit={onExit} title={profile.name} bar={bar}>
         <div className="focus-message all-done-screen">
           <p className="focus-big">All done for today!</p>
-          <p className="stars stars-big" role="img" aria-label={`${doneCount} stars`}>{'★'.repeat(doneCount)}</p>
+          <Stars count={doneCount} big />
           <p>Well done, {profile.name}.</p>
           <MoodCheckIn profile={profile} date={date} mood={log.mood} onSaved={setLog} />
         </div>
