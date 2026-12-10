@@ -1,7 +1,10 @@
 // The only place in the client that calls fetch. Every API module goes through
 // request(), so the base URL, the token, JSON handling and the error format
 // are the same everywhere.
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// In development the API runs on its own port. In the production build the same
+// server sends this app and answers /api, so the address is '' (this origin).
+const BASE_URL = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:3000' : ''))
+  .replace(/\/+$/, '');
 
 // AuthProvider sets these. They live outside React so that every API module
 // sends the token without having to pass it around.

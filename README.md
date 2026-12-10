@@ -7,7 +7,7 @@ CMP309 Web Programming final project — React + Vite client, Node.js + Express 
 
 ## Running locally
 
-Requirements: Node.js 20.6 or later, Docker.
+Requirements: Node.js 22.9 or later, Docker.
 
 ```bash
 docker compose up -d            # MongoDB 8 on 127.0.0.1:27018
@@ -20,7 +20,6 @@ npm run dev                     # http://localhost:3000
 
 cd ../client
 npm install
-cp .env.example .env
 npm run dev                     # http://localhost:5173
 ```
 
@@ -33,6 +32,36 @@ npm run dev                     # http://localhost:5173
 | `MONGODB_URI` | Default `mongodb://127.0.0.1:27018/stepbystep` |
 | `JWT_SECRET` | Token signing secret, at least 32 characters or the server refuses to start. Generate one with `node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(48).toString('hex'))"` |
 | `JWT_EXPIRES_IN` | How long a login lasts, default `8h` |
+
+## Deployment
+
+Live: see the address in the project report. One free [Render](https://render.com) web service (Frankfurt) runs
+the API and sends the built React app; the database is a free MongoDB Atlas cluster.
+
+```
+browser ──► https://<app>.onrender.com ──► Express
+                                            ├─ /api/...      the REST API ──► MongoDB Atlas
+                                            ├─ /assets/...   built JS and CSS (cached for a year)
+                                            └─ any other GET index.html (React Router draws the page)
+```
+
+- `render.yaml` describes the service (Blueprint). Build: `npm run build` (root `package.json`: installs
+  the server and the client, builds the client). Start: `npm start`. Health check: `/api/health`.
+- `NODE_ENV=production` makes the server send `client/dist`. Browser and API share one origin, so no
+  CORS settings and no API address are needed in production.
+- Secrets stay out of the repository: Render generates `JWT_SECRET`; `MONGODB_URI` is entered in
+  Render's dashboard.
+- Atlas network access allows `0.0.0.0/0`, because a free Render service has no fixed outgoing IP
+  address; the database user's password protects the data.
+- A free Render service sleeps after 15 minutes without requests; the first request then takes about a minute.
+
+To try the production setup locally:
+
+```bash
+npm run build
+cd server
+NODE_ENV=production PORT=3100 npm start      # PowerShell: $env:NODE_ENV='production'; $env:PORT='3100'; npm start
+```
 
 ## API
 

@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import { CLIENT_ORIGIN } from './config.js';
+import { join } from 'node:path';
+import { CLIENT_DIST, CLIENT_ORIGIN, SERVE_CLIENT } from './config.js';
 import { requestLogger } from './middleware/logger.js';
 import { malformedJson, notFound, errorHandler } from './middleware/errors.js';
 import healthRouter from './routes/health.js';
@@ -34,8 +35,26 @@ app.use('/api/activities', requireAuth, activitiesRouter);
 app.use('/api/routines', requireAuth, routinesRouter);
 app.use('/api/logs', requireAuth, logsRouter);
 
-// 6. Unknown /api paths, 7. then the error handler, always last.
+// 6. Unknown /api paths get a JSON 404, never the React page.
 app.use('/api', notFound);
+
+// 7. Production only: the built React app.
+if (SERVE_CLIENT) {
+  // Vite puts a hash of the content in every file name under /assets, so a
+  // changed file gets a new name: the browser may keep these for a year.
+  app.use('/assets', express.static(join(CLIENT_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(CLIENT_DIST, { index: false })); // favicon.svg and the like
+  // Every other GET is a page of the React app (/routines, /focus...). React Router
+  // draws it in the browser, so the server answers index.html. Without this a
+  // reload on /routines would be a 404. no-cache: after a new deploy the browser
+  // asks again and gets the index.html that names the new assets.
+  app.get('/{*page}', (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(join(CLIENT_DIST, 'index.html'));
+  });
+}
+
+// 8. The error handler, always last.
 app.use(errorHandler);
 
 export default app;

@@ -1,0 +1,12 @@
+{
+  "name": "stepbystep",
+  "private": true,
+  "description": "StepByStep: one Node server for the API and the built React app (used by the deployment)",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "build": "npm ci --prefix server --omit=dev && npm ci --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server"
+  }
+}

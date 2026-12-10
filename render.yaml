@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service that runs the API and sends the React app.
+# Secrets are not in this file: Render generates JWT_SECRET, and MONGODB_URI
+# (it holds the Atlas password) is typed into Render's dashboard.
+services:
+  - type: web
+    name: stepbystep
+    runtime: node
+    plan: free
+    region: frankfurt       # close to Turkey; put the Atlas cluster in Frankfurt too
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
