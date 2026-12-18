@@ -6,7 +6,7 @@ routines, and the individual follows them one step at a time in Focus Mode.
 CMP309 Web Programming final project — React + Vite client, Node.js + Express REST API, MongoDB.
 
 - GitHub repository: https://github.com/CemalSafa/stepbystep
-- Live app: https://stepbystep-1xqh.onrender.com (free plan: the first visit may take about a minute)
+- Live app: https://stepbystep-hnmw.onrender.com (free plan: the first visit may take about a minute)
 
 ## Running locally
 
@@ -40,7 +40,7 @@ npm run dev                     # http://localhost:5173
 
 ## Deployment
 
-Live: https://stepbystep-1xqh.onrender.com. One free [Render](https://render.com) web service (Frankfurt) runs
+Live: https://stepbystep-hnmw.onrender.com. One free [Render](https://render.com) web service (Frankfurt) runs
 the API and sends the built React app; the database is a free MongoDB Atlas cluster.
 
 ```
