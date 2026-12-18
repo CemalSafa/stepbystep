@@ -5,11 +5,16 @@ routines, and the individual follows them one step at a time in Focus Mode.
 
 CMP309 Web Programming final project — React + Vite client, Node.js + Express REST API, MongoDB.
 
+- GitHub repository: https://github.com/CemalSafa/stepbystep
+- Live app: https://stepbystep-1xqh.onrender.com (free plan: the first visit may take about a minute)
+
 ## Running locally
 
 Requirements: Node.js 22.9 or later, Docker.
 
 ```bash
+git clone https://github.com/CemalSafa/stepbystep.git
+cd stepbystep
 docker compose up -d            # MongoDB 8 on 127.0.0.1:27018
 
 cd server
@@ -35,7 +40,7 @@ npm run dev                     # http://localhost:5173
 
 ## Deployment
 
-Live: see the address in the project report. One free [Render](https://render.com) web service (Frankfurt) runs
+Live: https://stepbystep-1xqh.onrender.com. One free [Render](https://render.com) web service (Frankfurt) runs
 the API and sends the built React app; the database is a free MongoDB Atlas cluster.
 
 ```
